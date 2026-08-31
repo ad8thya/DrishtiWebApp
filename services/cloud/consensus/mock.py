@@ -154,6 +154,7 @@ class MockEventFuser:
             assigned_team=None,
             sla_due=last_seen + timedelta(hours=sla_hours(severity)),
             evidence_uris=[obs.evidence_uri for obs in cluster if obs.evidence_uri][:6],
+            observation_ids=[obs.obs_id for obs in cluster],
             growth_rate_pct_per_day=growth_rate,
         )
 

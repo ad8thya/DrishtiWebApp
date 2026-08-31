@@ -40,6 +40,10 @@ class MqttBridge:
         self._client: Any = None
         self._loop: asyncio.AbstractEventLoop | None = None
         self.connected = False
+        self._obs_buffer: list[Observation] = []
+        self._pos_buffer: list[BusPosition] = []
+        self._inc_buffer: list[IncidentReport] = []
+        self._flush_task: asyncio.Task[None] | None = None
 
     # ── lifecycle ───────────────────────────────────────────────────────────
     def start(self, loop: asyncio.AbstractEventLoop) -> None:
@@ -60,14 +64,107 @@ class MqttBridge:
         try:
             self._client.connect_async(self.settings.MQTT_HOST, self.settings.MQTT_PORT, 60)
             self._client.loop_start()
+            self._flush_task = loop.create_task(self._periodic_flush())
         except Exception:
             log.exception("mqtt connect failed — the API will serve without live data")
 
     def stop(self) -> None:
+        if self._flush_task is not None:
+            self._flush_task.cancel()
         if self._client is not None:
             self._client.loop_stop()
             self._client.disconnect()
             self.connected = False
+
+    async def _periodic_flush(self) -> None:
+        while True:
+            await asyncio.sleep(2.0)
+            await self._flush_buffers()
+
+    async def _flush_buffers(self) -> None:
+        if not (self._obs_buffer or self._pos_buffer or self._inc_buffer):
+            return
+
+        obs_to_flush = list(self._obs_buffer)
+        pos_to_flush = list(self._pos_buffer)
+        inc_to_flush = list(self._inc_buffer)
+
+        self._obs_buffer.clear()
+        self._pos_buffer.clear()
+        self._inc_buffer.clear()
+
+        try:
+            from db import (
+                Bus as BusRow,
+                BusPosition as BusPosRow,
+                Incident as IncidentRow,
+                Observation as ObsRow,
+                point,
+                session_scope,
+            )
+            from sqlalchemy.dialects.postgresql import insert
+
+            async with session_scope() as session:
+                if pos_to_flush:
+                    bus_rows = [{"bus_id": p.bus_id} for p in pos_to_flush]
+                    bus_stmt = insert(BusRow).values(bus_rows)
+                    await session.execute(bus_stmt.on_conflict_do_nothing(index_elements=[BusRow.bus_id]))
+
+                    pos_rows = [
+                        {
+                            "bus_id": p.bus_id,
+                            "route_id": p.route_id,
+                            "ts": p.ts,
+                            "geom": point(p.lat, p.lon),
+                            "speed_kmph": p.speed_kmph,
+                            "heading_deg": p.heading_deg,
+                            "passenger_count": p.passenger_count,
+                        }
+                        for p in pos_to_flush
+                    ]
+                    await session.execute(insert(BusPosRow).values(pos_rows))
+
+                if obs_to_flush:
+                    obs_rows = [
+                        {
+                            "obs_id": o.obs_id,
+                            "bus_id": o.bus_id,
+                            "route_id": o.route_id,
+                            "ts": o.ts,
+                            "geom": point(o.lat, o.lon),
+                            "gps_accuracy_m": o.gps_accuracy_m,
+                            "heading_deg": o.heading_deg,
+                            "speed_kmph": o.speed_kmph,
+                            "detection_class": str(o.detection_class),
+                            "raw_confidence": o.raw_confidence,
+                            "severity": str(o.severity) if o.severity else None,
+                            "evidence_uri": o.evidence_uri,
+                        }
+                        for o in obs_to_flush
+                    ]
+                    obs_stmt = insert(ObsRow).values(obs_rows)
+                    await session.execute(obs_stmt.on_conflict_do_nothing(index_elements=[ObsRow.obs_id]))
+
+                if inc_to_flush:
+                    inc_rows = [
+                        {
+                            "incident_id": i.incident_id,
+                            "incident_class": str(i.incident_class),
+                            "ts": i.ts,
+                            "geom": point(i.lat, i.lon),
+                            "road_segment_id": i.road_segment_id,
+                            "reported_by_bus": "MTC-SYSTEM",
+                            "narrative": i.narrative or "",
+                            "confidence": i.confidence,
+                            "plate_hash": i.plate_hash,
+                            "plate_text": i.plate_text,
+                        }
+                        for i in inc_to_flush
+                    ]
+                    inc_stmt = insert(IncidentRow).values(inc_rows)
+                    await session.execute(inc_stmt.on_conflict_do_nothing(index_elements=[IncidentRow.incident_id]))
+        except Exception as exc:
+            log.warning("MQTT DB batch flush fallback (%s)", exc)
 
     # ── paho callbacks (these run on the paho thread) ───────────────────────
     def _on_connect(
@@ -89,7 +186,6 @@ class MqttBridge:
         except (UnicodeDecodeError, json.JSONDecodeError):
             log.warning("undecodable mqtt payload on %s", message.topic)
             return
-        # hop back onto the event loop; never touch asyncio state from this thread
         self._loop.call_soon_threadsafe(self._dispatch, message.topic, payload)
 
     # ── event-loop side ─────────────────────────────────────────────────────
@@ -98,20 +194,16 @@ class MqttBridge:
             if topic.endswith("/position"):
                 position = BusPosition.model_validate(payload)
                 self.state.upsert_bus(position)
+                self._pos_buffer.append(position)
                 self.broadcaster.publish(WSMessageType.BUS_POSITION, payload)
             elif topic.endswith("/observation"):
-                # TODO (M5): observations land in memory and nowhere else — the
-                # `observations` table is never written at runtime. M2 needs
-                # history across a restart for TRAFFIC_WINDOW_MINUTES, and the
-                # audit trail from an Event back to its raw evidence
-                # (event_observations) has nothing to point at. Batch-insert
-                # here rather than one row per message; at 6 buses x 15 fps a
-                # per-message round trip will not keep up.
-                self.state.add_observation(Observation.model_validate(payload))
+                obs = Observation.model_validate(payload)
+                self.state.add_observation(obs)
+                self._obs_buffer.append(obs)
             elif topic.endswith("/incident"):
                 incident = IncidentReport.model_validate(payload)
                 self.state.add_incident(incident)
+                self._inc_buffer.append(incident)
                 self.broadcaster.publish(WSMessageType.INCIDENT, payload)
         except Exception:
-            # a malformed message from one bus must not take down the bridge
             log.exception("failed to handle mqtt message on %s", topic)

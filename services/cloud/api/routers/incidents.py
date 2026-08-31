@@ -21,12 +21,48 @@ from ..deps import State
 router = APIRouter(prefix="/api", tags=["incidents"])
 
 
-# TODO (M5): incidents exist ONLY in a 500-deep in-memory deque — nothing writes
-# the `incidents` table at runtime, so every dossier is lost on API restart and
-# the table stays empty forever. Decide with M4 whether the MQTT bridge persists
-# them; if it does, this endpoint must read the same merged postgres+memory
-# source that routers/events.py::merged_events() defines, or the KPI strip and
-# this panel will drift apart exactly the way open_events did.
+import logging
+
+log = logging.getLogger("urban-twin.incidents")
+
+
+async def merged_incidents(state: State) -> list[IncidentReport]:
+    """Reads incidents from PostgreSQL DB + live memory + detector bootstrap."""
+    by_id: dict[UUID, IncidentReport] = {}
+    try:
+        from db import Incident as IncidentRow, session_scope
+        from sqlalchemy import select
+
+        async with session_scope() as session:
+            stmt = select(IncidentRow).order_by(IncidentRow.ts.desc()).limit(200)
+            result = await session.execute(stmt)
+            for row in result.scalars().all():
+                by_id[row.incident_id] = IncidentReport(
+                    incident_id=row.incident_id,
+                    incident_class=row.incident_class,
+                    lat=row.lat,
+                    lon=row.lon,
+                    road_segment_id=row.road_segment_id,
+                    ts=row.ts,
+                    narrative=row.narrative or "",
+                    plate_hash=row.plate_hash,
+                    plate_text=row.plate_text,
+                    confidence=row.confidence,
+                )
+    except Exception as exc:
+        log.warning("Postgres incidents query fallback to memory (%s)", exc)
+
+    # Live memory overlays DB
+    for report in state.incidents:
+        by_id[report.incident_id] = report
+
+    if not by_id:
+        for report in _bootstrap_from_detector():
+            by_id[report.incident_id] = report
+
+    return list(by_id.values())
+
+
 @router.get("/incidents", response_model=list[IncidentReport], summary="Incident dossiers")
 async def list_incidents(
     state: State,
@@ -34,10 +70,7 @@ async def list_incidents(
     with_plate: bool | None = Query(default=None, description="only reports with a readable plate"),
     limit: int = Query(default=100, ge=1, le=500),
 ) -> list[IncidentReport]:
-    reports = list(state.incidents)
-
-    if not reports:
-        reports = _bootstrap_from_detector()
+    reports = await merged_incidents(state)
 
     if incident_class is not None:
         reports = [report for report in reports if report.incident_class is incident_class]
@@ -50,7 +83,7 @@ async def list_incidents(
 
 @router.get("/incidents/{incident_id}", response_model=IncidentReport, summary="One dossier")
 async def get_incident(incident_id: UUID, state: State) -> IncidentReport:
-    for report in list(state.incidents) or _bootstrap_from_detector():
+    for report in await merged_incidents(state):
         if report.incident_id == incident_id:
             return report
     raise HTTPException(status_code=404, detail=f"no incident {incident_id}")

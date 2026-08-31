@@ -29,7 +29,8 @@ async def live(websocket: WebSocket) -> None:
     log.info("websocket connected (%d total)", broadcaster.subscriber_count)
 
     try:
-        await websocket.send_text(_hello().model_dump_json())
+        hello_msg = await _hello()
+        await websocket.send_text(hello_msg.model_dump_json())
         pump = asyncio.create_task(_pump(websocket, queue))
         try:
             # we do not expect client messages, but reading keeps the socket
@@ -55,22 +56,24 @@ async def _pump(websocket: WebSocket, queue: asyncio.Queue[str]) -> None:
         await websocket.send_text(message)
 
 
-# TODO (M5): the events array below comes from LiveState only, not from
-# routers/events.py::merged_events(), so a fresh browser against a fresh API
-# gets an empty map until the REST bootstrap lands. Harmless today only because
-# App.tsx calls bootstrap() alongside connect() — but HELLO and /api/events can
-# disagree, which is the same class of bug as the open_events drift.
-def _hello() -> WSMessage:
+async def _hello() -> WSMessage:
     from datetime import UTC, datetime
+    from .events import merged_events
+    from .fleet import merged_fleet
+    from .incidents import merged_incidents
+
+    events_list = await merged_events(state)
+    fleet_list = await merged_fleet(state)
+    incidents_list = await merged_incidents(state)
 
     return WSMessage(
         type=WSMessageType.HELLO,
         ts=datetime.now(tz=UTC),
         payload={
-            "buses": [position.model_dump(mode="json") for position in state.buses.values()],
-            "events": [event.model_dump(mode="json") for event in state.event_list()],
+            "buses": [position.model_dump(mode="json") for position in fleet_list],
+            "events": [event.model_dump(mode="json") for event in events_list],
             "incidents": [
-                incident.model_dump(mode="json") for incident in list(state.incidents)[:50]
+                incident.model_dump(mode="json") for incident in incidents_list[:50]
             ],
             "server_time": datetime.now(tz=UTC).isoformat(),
         },

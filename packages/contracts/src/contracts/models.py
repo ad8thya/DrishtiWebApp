@@ -287,6 +287,7 @@ class Event(_Frozen):
     assigned_team: str | None = None
     sla_due: datetime | None = None
     evidence_uris: list[str] = Field(default_factory=list)
+    observation_ids: list[UUID] = Field(default_factory=list)
     growth_rate_pct_per_day: float | None = None
     auto_verification_status: str | None = None
 

@@ -107,6 +107,25 @@ class FusionLoop:
                         },
                     )
                 )
+
+                # Persist event_observations audit trail
+                from db import EventObservation as EventObsRow
+                obs_links = [
+                    {
+                        "event_id": event.event_id,
+                        "obs_id": obs_id,
+                        "contribution": 1.0,
+                    }
+                    for event in batch
+                    for obs_id in getattr(event, "observation_ids", [])
+                ]
+                if obs_links:
+                    obs_stmt = insert(EventObsRow).values(obs_links)
+                    await session.execute(
+                        obs_stmt.on_conflict_do_nothing(
+                            index_elements=[EventObsRow.event_id, EventObsRow.obs_id]
+                        )
+                    )
             for event in batch:
                 self._pending.pop(str(event.event_id), None)
         except Exception as exc:

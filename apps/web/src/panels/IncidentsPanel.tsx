@@ -34,6 +34,7 @@ import {
 import type { IncidentReport, PanelProps } from '../lib/types';
 import { useStore } from '../store/useStore';
 import { clockTime, timeAgo } from '../lib/format';
+import { StatusPill, EmptyState, SectionHeader } from '../components/ui';
 
 export function IncidentsPanel({ selected, onSelect }: PanelProps) {
   const incidents = useStore((s) => s.incidents);
@@ -49,24 +50,24 @@ export function IncidentsPanel({ selected, onSelect }: PanelProps) {
   const withPlates = incidents.filter((i) => i.plate_hash).length;
 
   return (
-    <div className="flex h-full flex-col overflow-y-auto">
-      <div className="grid grid-cols-3 gap-2 border-b border-white/5 p-3">
-        <Stat label="Total" value={String(incidents.length)} />
+    <div className="flex h-full flex-col overflow-y-auto bg-ink-900 text-slate-200">
+      <div className="grid grid-cols-3 gap-2 border-b border-white/10 p-3">
+        <Stat label="Total Incidents" value={String(incidents.length)} />
         <Stat label="Collisions" value={String(collisions)} tone="danger" />
-        <Stat label="Plates read" value={String(withPlates)} />
+        <Stat label="Plates ANPR" value={String(withPlates)} />
       </div>
 
-      <div className="flex items-center justify-between gap-2 border-b border-white/5 px-3 py-2">
+      <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3 py-2">
         <div className="flex gap-1.5">
           {(['ALL', 'COLLISION', 'RASH_DRIVING'] as const).map((option) => (
             <button
               key={option}
               type="button"
               onClick={() => setFilter(option)}
-              className={`rounded-full border px-2 py-0.5 text-[10px] transition-colors ${
+              className={`rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors ${
                 filter === option
                   ? 'border-sky-400/40 bg-sky-500/15 text-sky-300'
-                  : 'border-white/10 bg-ink-700 text-slate-400 hover:text-slate-200'
+                  : 'border-white/10 bg-ink-800 text-slate-400 hover:text-slate-200'
               }`}
             >
               {option === 'ALL' ? 'All' : option.replace('_', ' ').toLowerCase()}
@@ -79,16 +80,16 @@ export function IncidentsPanel({ selected, onSelect }: PanelProps) {
           onClick={() => setShowPlates((v) => !v)}
           title={
             showPlates
-              ? 'Hide plates — this is the default, and what a privacy review expects'
+              ? 'Hide plates — default privacy state'
               : 'Reveal plates (authorised operator action)'
           }
-          className={`flex items-center gap-1 rounded-md border px-2 py-1 text-[10px] transition-colors ${
+          className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors ${
             showPlates
               ? 'border-amber-400/40 bg-amber-500/10 text-amber-300'
-              : 'border-white/10 bg-ink-700 text-slate-400 hover:text-slate-200'
+              : 'border-white/10 bg-ink-800 text-slate-400 hover:text-slate-200'
           }`}
         >
-          {showPlates ? <Eye size={11} /> : <EyeOff size={11} />}
+          {showPlates ? <Eye size={12} /> : <EyeOff size={12} />}
           {showPlates ? 'Plates visible' : 'Plates masked'}
         </button>
       </div>

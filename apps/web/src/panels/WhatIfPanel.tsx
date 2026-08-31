@@ -65,13 +65,13 @@ export function WhatIfPanel({ roads, selected, onSelect }: PanelProps) {
   );
 
   return (
-    <div className="flex h-full flex-col overflow-y-auto">
-      <div className="border-b border-white/5 p-3">
-        <h3 className="text-[10px] font-medium tracking-widest text-slate-500">
-          1 · Choose roads to close
+    <div className="flex h-full flex-col overflow-y-auto bg-ink-900 text-slate-200">
+      <div className="border-b border-white/10 p-3.5">
+        <h3 className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
+          1 · Choose corridors to simulate closing
         </h3>
-        <p className="mt-1 text-[10px] leading-relaxed text-slate-500">
-          Pick one or more corridors. The twin re-routes every bus service and reports the delay.
+        <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
+          Select one or more road corridors. The twin re-routes the bus fleet in real-time to forecast route delay deltas.
         </p>
       </div>
 

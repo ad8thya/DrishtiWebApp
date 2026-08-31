@@ -49,10 +49,10 @@ export function Incidents() {
       <div className="min-h-0 flex-1 overflow-y-auto p-4 lg:p-6">
         {/* Watchlist Re-Identification Banner */}
         {watchlistAlerts.length > 0 && (
-          <div className="mb-6 mx-auto max-w-3xl rounded-xl border border-amber-300 bg-amber-50/80 p-4">
+          <div className="mb-6 mx-auto max-w-3xl rounded-xl border border-amber-300 bg-amber-50 p-4">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-900">
               <Eye size={16} className="text-amber-600 animate-pulse" />
-              ⭐ LIVE WATCHLIST RE-IDENTIFICATION MATCH (FLEET ALERT)
+              Live Watchlist Re-Identification Match (Fleet Alert)
             </div>
             <div className="mt-3 space-y-2">
               {watchlistAlerts.map((match) => (

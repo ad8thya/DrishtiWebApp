@@ -530,3 +530,170 @@ export function ErrorNote({ children }: { children: ReactNode }) {
     </div>
   );
 }
+
+// ── PageHeader ──────────────────────────────────────────────────────────────
+export function PageHeader({
+  title,
+  description,
+  action,
+  tag,
+}: {
+  title: string;
+  description?: ReactNode;
+  action?: ReactNode;
+  tag?: string;
+}) {
+  return (
+    <header className="flex shrink-0 items-center justify-between border-b border-line px-4 py-3.5 lg:px-6">
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-2">
+          <h1 className="text-base font-medium tracking-tight text-ink">{title}</h1>
+          {tag && (
+            <span className="rounded bg-surface2 px-1.5 py-0.5 text-[10px] font-medium tracking-wider text-muted uppercase border border-line">
+              {tag}
+            </span>
+          )}
+        </div>
+        {description && (
+          <p className="mt-0.5 text-[11px] text-muted leading-normal">{description}</p>
+        )}
+      </div>
+      {action && <div className="ml-4 flex shrink-0 items-center gap-2">{action}</div>}
+    </header>
+  );
+}
+
+// ── SectionHeader ────────────────────────────────────────────────────────────
+export function SectionHeader({
+  icon,
+  title,
+  badge,
+  action,
+  className = '',
+}: {
+  icon?: ReactNode;
+  title: string;
+  badge?: ReactNode;
+  action?: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={`flex items-center justify-between py-2 ${className}`}>
+      <div className="flex items-center gap-1.5 text-[10px] font-medium tracking-wider text-muted uppercase">
+        {icon && <span className="shrink-0">{icon}</span>}
+        <span>{title}</span>
+        {badge}
+      </div>
+      {action}
+    </div>
+  );
+}
+
+// ── Card ────────────────────────────────────────────────────────────────────
+export function Card({
+  children,
+  className = '',
+  onClick,
+  hoverable = false,
+}: {
+  children: ReactNode;
+  className?: string;
+  onClick?: () => void;
+  hoverable?: boolean;
+}) {
+  const base = "rounded-lg border border-line bg-surface p-3.5 transition-colors";
+  const hover = hoverable || onClick ? "hover:bg-surface2 cursor-pointer" : "";
+  return (
+    <div className={`${base} ${hover} ${className}`} onClick={onClick}>
+      {children}
+    </div>
+  );
+}
+
+// ── Button & IconButton ──────────────────────────────────────────────────────
+export function Button({
+  children,
+  variant = 'secondary',
+  size = 'md',
+  onClick,
+  disabled = false,
+  icon,
+  className = '',
+  type = 'button',
+}: {
+  children?: ReactNode;
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
+  size?: 'sm' | 'md' | 'lg';
+  onClick?: () => void;
+  disabled?: boolean;
+  icon?: ReactNode;
+  className?: string;
+  type?: 'button' | 'submit' | 'reset';
+}) {
+  const sizeClasses = {
+    sm: 'h-7 px-2.5 text-[11px]',
+    md: 'h-8 px-3 text-[12px]',
+    lg: 'h-10 px-4 text-sm',
+  }[size];
+
+  const variantClasses = {
+    primary: 'bg-accent text-white hover:bg-accent-dark border-transparent',
+    secondary: 'bg-surface2 text-ink border-line hover:bg-line/40',
+    ghost: 'bg-transparent text-muted hover:text-ink hover:bg-surface2 border-transparent',
+    danger: 'bg-red-50 text-red-700 border-red-200 hover:bg-red-100',
+  }[variant];
+
+  return (
+    <button
+      type={type}
+      disabled={disabled}
+      onClick={onClick}
+      className={`inline-flex items-center justify-center gap-1.5 rounded-md border font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none ${sizeClasses} ${variantClasses} ${className}`}
+    >
+      {icon && <span className="shrink-0">{icon}</span>}
+      {children}
+    </button>
+  );
+}
+
+export function IconButton({
+  icon,
+  title,
+  onClick,
+  size = 'md',
+  active = false,
+  disabled = false,
+  className = '',
+}: {
+  icon: ReactNode;
+  title: string;
+  onClick?: () => void;
+  size?: 'sm' | 'md' | 'lg';
+  active?: boolean;
+  disabled?: boolean;
+  className?: string;
+}) {
+  const sizeClasses = {
+    sm: 'h-7 w-7 text-xs',
+    md: 'h-8 w-8 text-sm',
+    lg: 'h-10 w-10 text-base',
+  }[size];
+
+  const activeClasses = active
+    ? 'bg-accent/10 text-accent border-accent/30'
+    : 'bg-surface2 text-muted hover:text-ink border-line';
+
+  return (
+    <button
+      type="button"
+      title={title}
+      aria-label={title}
+      aria-pressed={active}
+      disabled={disabled}
+      onClick={onClick}
+      className={`inline-flex items-center justify-center rounded-full border transition-colors disabled:opacity-50 ${sizeClasses} ${activeClasses} ${className}`}
+    >
+      {icon}
+    </button>
+  );
+}

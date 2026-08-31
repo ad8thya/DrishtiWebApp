@@ -55,13 +55,13 @@ export function TrafficPanel({ roads, selected, onSelect }: PanelProps) {
   }
 
   return (
-    <div className="flex h-full flex-col overflow-y-auto">
+    <div className="flex h-full flex-col overflow-y-auto bg-ink-900 text-slate-200">
       {/* ── network summary ───────────────────────────────────────────── */}
-      <div className="grid grid-cols-3 gap-2 border-b border-white/5 p-3">
-        <Stat icon={<Gauge size={13} />} label="Network" value={pct(networkAverage)} />
+      <div className="grid grid-cols-3 gap-2 border-b border-white/10 p-3">
+        <Stat icon={<Gauge size={13} />} label="Network Avg" value={pct(networkAverage)} />
         <Stat
           icon={<TrendingDown size={13} />}
-          label="Fleet delay"
+          label="Fleet Delay"
           value={`${totalDelay.toFixed(0)}m`}
           tone="warn"
         />
@@ -72,26 +72,26 @@ export function TrafficPanel({ roads, selected, onSelect }: PanelProps) {
         />
       </div>
 
-      <div className="border-b border-white/5 px-3 py-2">
+      <div className="border-b border-white/10 px-3 py-2">
         <button
           type="button"
           onClick={toggleHeatmap}
-          className={`flex w-full items-center justify-between rounded-md border px-2.5 py-1.5 text-xs transition-colors ${
+          className={`flex w-full items-center justify-between rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors ${
             showHeatmap
               ? 'border-orange-400/40 bg-orange-500/10 text-orange-300'
-              : 'border-white/10 bg-ink-700 text-slate-400 hover:text-slate-200'
+              : 'border-white/10 bg-ink-800 text-slate-400 hover:text-slate-200'
           }`}
         >
           <span className="flex items-center gap-1.5">
             <Flame size={13} /> Congestion heatmap
           </span>
-          <span className="font-mono text-[10px]">{showHeatmap ? 'on' : 'off'}</span>
+          <span className="font-mono text-[10px] uppercase">{showHeatmap ? 'ON' : 'OFF'}</span>
         </button>
       </div>
 
       {/* ── bottlenecks chart ─────────────────────────────────────────── */}
-      <div className="border-b border-white/5 p-3">
-        <h3 className="mb-2 text-[10px] font-medium tracking-widest text-slate-500">
+      <div className="border-b border-white/10 p-3.5">
+        <h3 className="mb-2 text-[10px] font-medium uppercase tracking-wider text-slate-400">
           Worst corridors now
         </h3>
         <div className="h-40">

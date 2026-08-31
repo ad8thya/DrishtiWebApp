@@ -125,11 +125,11 @@ export function RiskPanel({ events, roads, selected, onSelect }: PanelProps) {
       )}
 
       {/* ── Road Deterioration Prediction (Predictive Maintenance) ──── */}
-      <div className="border-b border-white/5 p-3 bg-amber-500/5">
-        <h3 className="flex items-center gap-1.5 text-[10px] font-medium tracking-widest text-amber-400">
-          <Zap size={12} /> ⭐ PREDICTIVE ROAD DETERIORATION (UNDER 30 DAYS)
+      <div className="border-b border-white/10 p-3.5 bg-amber-500/5">
+        <h3 className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-amber-400">
+          <Zap size={13} /> Predictive Road Deterioration (Under 30 Days)
         </h3>
-        <p className="mt-1 text-[10px] text-slate-400 leading-relaxed">
+        <p className="mt-1 text-[11px] text-slate-400 leading-relaxed">
           Temporal decay model (irregularity → deformation → water pooling → pothole) derived from multi-bus passes.
         </p>
         <div className="mt-2 space-y-1.5">

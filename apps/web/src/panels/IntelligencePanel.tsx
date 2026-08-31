@@ -57,15 +57,14 @@ export function IntelligencePanel({ selected, onSelect }: PanelProps) {
   const maxScore = Math.max(1, ...dangerousJunctions.map((j) => j.risk_score));
 
   return (
-    <div className="flex h-full flex-col overflow-y-auto">
+    <div className="flex h-full flex-col overflow-y-auto bg-ink-900 text-slate-200">
       {/* ── urban risk index ─────────────────────────────────────────── */}
-      <div className="border-b border-white/5 p-3">
-        <h3 className="flex items-center gap-1.5 text-[10px] font-medium tracking-widest text-slate-500">
-          <Gauge size={12} /> Urban risk index — top {dangerousJunctions.length || 10}
+      <div className="border-b border-white/10 p-3.5">
+        <h3 className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-slate-400">
+          <Gauge size={13} /> Urban risk index — top {dangerousJunctions.length || 10}
         </h3>
-        <p className="mt-1 text-[10px] leading-relaxed text-slate-500">
-          A transparent weighted score, not a black box — click a row for the
-          component breakdown behind its number.
+        <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
+          Transparent weighted risk index. Click any corridor row for its full component breakdown.
         </p>
       </div>
 

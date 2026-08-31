@@ -124,7 +124,7 @@ export function MapScreen() {
       {publicView && (
         <div className="shrink-0 border-t border-line lg:w-80 lg:border-l lg:border-t-0 p-4 bg-surface/50 overflow-y-auto">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-accent uppercase tracking-wider mb-2">
-            ⭐ LIVE ALTERNATE ROUTE SUGGESTIONS
+            Live Alternate Route Suggestions
           </div>
           <p className="text-[11px] text-muted leading-relaxed mb-3">
             Ground-truth congestion derived from bus-mounted cameras, not phone GPS models.

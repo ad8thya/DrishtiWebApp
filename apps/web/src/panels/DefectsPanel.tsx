@@ -181,6 +181,11 @@ function DefectRow({
           <Layers3 size={10} />
           {event.distinct_bus_count} bus{event.distinct_bus_count > 1 ? 'es' : ''}
         </span>
+        {(event as any).growth_rate_pct_per_day && (
+          <span className="flex items-center gap-1 text-amber-400 font-medium">
+            +{(event as any).growth_rate_pct_per_day}%/day area growth
+          </span>
+        )}
         {event.evidence_uris.length > 0 && (
           <span className="flex items-center gap-1">
             <Camera size={10} />
@@ -197,6 +202,11 @@ function DefectRow({
         <span className={`text-[10px] ${sla.breached ? 'text-red-400' : 'text-slate-600'}`}>
           {sla.text}
         </span>
+        {event.status === 'VERIFIED' && (
+          <span className="rounded bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 text-[9px] text-emerald-400 font-medium">
+            ✓ Auto-Verified Next Bus Pass
+          </span>
+        )}
       </div>
 
       {active && event.evidence_uris.length > 0 && (

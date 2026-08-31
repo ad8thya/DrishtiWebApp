@@ -1,5 +1,5 @@
 /**
- * GENERATED from packages/contracts â€” do not edit by hand.
+ * GENERATED from packages/contracts — do not edit by hand.
  * Regenerate with:  .venv/bin/python scripts/gen_frontend_types.py
  * contracts version: 1.1.0
  */
@@ -64,7 +64,12 @@ export type WSMessageType =
   | 'EVENT_UPDATED'
   | 'ROAD_CONDITION'
   | 'INCIDENT'
+  | 'WATCHLIST_MATCH'
   | 'TICK';
+
+export type WatchlistType =
+  | 'MISSING_PERSON'
+  | 'FLAGGED_VEHICLE';
 
 export const INFRASTRUCTURE_CLASSES: readonly DetectionClass[] = [
   'POTHOLE',
@@ -107,7 +112,7 @@ export const WORKFLOW_ORDER: readonly WorkflowStatus[] = [
   'REJECTED',
 ] as const;
 
-/** API-level shape (routers/intelligence.py) â€” not a wire model in contracts. */
+/** API-level shape (routers/intelligence.py) — not a wire model in contracts. */
 export interface DangerousJunction {
   road_id: string;
   name: string;
@@ -136,7 +141,7 @@ export interface GeoJsonFeatureCollection {
 
 /**
  * Every command-console panel receives exactly these props. One shape, five
- * owners, no negotiation â€” a panel can be developed against mock props.
+ * owners, no negotiation — a panel can be developed against mock props.
  */
 export interface PanelProps {
   events: UTEvent[];
@@ -311,6 +316,30 @@ export interface WorkOrder {
   cost_estimate_inr: number | null;
   before_uri: string | null;
   after_uri: string | null;
+}
+
+export interface WatchlistEntry {
+  entry_id: string;
+  target_type: WatchlistType;
+  target_name: string;
+  license_plate: string | null;
+  feature_vector: number[] | null;
+  reported_at: string;
+  status: string;
+}
+
+export interface WatchlistMatchAlert {
+  match_id: string;
+  entry_id: string;
+  target_type: WatchlistType;
+  target_name: string;
+  bus_id: string;
+  road_segment_id: string | null;
+  lat: number;
+  lon: number;
+  confidence: number;
+  evidence_uri: string | null;
+  matched_at: string;
 }
 
 export interface AnalyticsSummary {

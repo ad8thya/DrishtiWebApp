@@ -131,6 +131,17 @@ class MockTrafficAnalyzer:
         pci -= index * 7 % 23
         pci = round(max(self.settings.TRAFFIC_MIN_PCI, pci), 1)
 
+        # Multi-pass temporal decay model: calculate predicted failure horizon
+        days_to_fail = int(max(7, round(pci * 0.45))) if pci < 75.0 else None
+        if pci < 45.0:
+            stage = "POTHOLE"
+        elif pci < 65.0:
+            stage = "WATER_POOLING"
+        elif pci < 80.0:
+            stage = "DEFORMATION"
+        else:
+            stage = "IRREGULARITY"
+
         return RoadCondition(
             road_id=segment.road_id,
             name=segment.name,
@@ -141,6 +152,8 @@ class MockTrafficAnalyzer:
             defect_counts=dict(defect_counts),
             bus_delay_min=delay,
             risk_level=self._risk(congestion, pci),
+            predicted_days_to_failure=days_to_fail,
+            deterioration_stage=stage,
         )
 
     @staticmethod

@@ -21,8 +21,16 @@ __all__ = [
     "RiskLevel",
     "Severity",
     "WSMessageType",
+    "WatchlistType",
     "WorkflowStatus",
 ]
+
+
+class WatchlistType(StrEnum):
+    """Discriminator for police watchlist targets."""
+
+    MISSING_PERSON = "MISSING_PERSON"
+    FLAGGED_VEHICLE = "FLAGGED_VEHICLE"
 
 
 class DetectionClass(StrEnum):
@@ -152,6 +160,7 @@ class WSMessageType(StrEnum):
     EVENT_UPDATED = "EVENT_UPDATED"
     ROAD_CONDITION = "ROAD_CONDITION"
     INCIDENT = "INCIDENT"
+    WATCHLIST_MATCH = "WATCHLIST_MATCH"
     TICK = "TICK"
 
 

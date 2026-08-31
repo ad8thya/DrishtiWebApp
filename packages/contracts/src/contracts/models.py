@@ -29,6 +29,7 @@ from .enums import (
     Severity,
     WorkflowStatus,
     WSMessageType,
+    WatchlistType,
 )
 
 __all__ = [
@@ -50,6 +51,8 @@ __all__ = [
     "Route",
     "UrbanRiskScore",
     "WSMessage",
+    "WatchlistEntry",
+    "WatchlistMatchAlert",
     "WhatIfRequest",
     "WhatIfResult",
     "WorkOrder",
@@ -284,6 +287,8 @@ class Event(_Frozen):
     assigned_team: str | None = None
     sla_due: datetime | None = None
     evidence_uris: list[str] = Field(default_factory=list)
+    growth_rate_pct_per_day: float | None = None
+    auto_verification_status: str | None = None
 
     _aware_first = field_validator("first_seen")(_require_aware)
     _aware_last = field_validator("last_seen")(_require_aware)
@@ -407,6 +412,8 @@ class RoadCondition(_Frozen):
     urban_risk_score: float | None = Field(default=None, ge=0.0, le=100.0)
     risk_band: RiskBand | None = None
     near_miss_count_7d: int = Field(default=0, ge=0)
+    predicted_days_to_failure: int | None = Field(default=None, description="Days until predicted pothole failure")
+    deterioration_stage: str | None = Field(default=None, description="IRREGULARITY | DEFORMATION | WATER_POOLING | POTHOLE")
 
     model_config = ConfigDict(
         frozen=True,
@@ -706,6 +713,38 @@ class IncidentReport(_Frozen):
             ]
         },
     )
+
+
+class WatchlistEntry(_Frozen):
+    """An item on the active police watchlist (missing person / flagged vehicle)."""
+
+    entry_id: UUID = Field(default_factory=uuid4)
+    target_type: WatchlistType
+    target_name: str
+    license_plate: str | None = None
+    feature_vector: list[float] | None = None
+    reported_at: datetime
+    status: str = "ACTIVE"
+
+    _aware = field_validator("reported_at")(_require_aware)
+
+
+class WatchlistMatchAlert(_Frozen):
+    """A live match alert when an onboard bus camera identifies a watchlist target."""
+
+    match_id: UUID = Field(default_factory=uuid4)
+    entry_id: UUID
+    target_type: WatchlistType
+    target_name: str
+    bus_id: str = Field(pattern=BUS_ID_PATTERN)
+    road_segment_id: str | None = None
+    lat: Latitude
+    lon: Longitude
+    confidence: Confidence
+    evidence_uri: str | None = None
+    matched_at: datetime
+
+    _aware = field_validator("matched_at")(_require_aware)
 
 
 class WorkOrder(_Frozen):

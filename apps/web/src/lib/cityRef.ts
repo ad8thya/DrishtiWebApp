@@ -1,5 +1,5 @@
 /**
- * GENERATED from packages/citydata â€” do not edit by hand.
+ * GENERATED from packages/citydata — do not edit by hand.
  * Regenerate with:  .venv/bin/python scripts/gen_frontend_types.py
  *
  * Static facts about the seeded Chennai network. The UI reads counts from
@@ -27,5 +27,5 @@ export const ROUTE_COUNT = 6;
 export const SEGMENT_COUNT = 26;
 export const BUS_COUNT = 6;
 export const DEFECT_HOTSPOT_COUNT = 14;
-/** the speed limit inside a school zone, km/h â€” M3's pedestrian mock uses it */
+/** the speed limit inside a school zone, km/h — M3's pedestrian mock uses it */
 export const SCHOOL_ZONE_SPEED_LIMIT_KMPH = 25;

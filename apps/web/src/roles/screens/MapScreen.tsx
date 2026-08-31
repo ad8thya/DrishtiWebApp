@@ -121,6 +121,37 @@ export function MapScreen() {
         </div>
       </div>
 
+      {publicView && (
+        <div className="shrink-0 border-t border-line lg:w-80 lg:border-l lg:border-t-0 p-4 bg-surface/50 overflow-y-auto">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-accent uppercase tracking-wider mb-2">
+            ⭐ LIVE ALTERNATE ROUTE SUGGESTIONS
+          </div>
+          <p className="text-[11px] text-muted leading-relaxed mb-3">
+            Ground-truth congestion derived from bus-mounted cameras, not phone GPS models.
+          </p>
+          <div className="space-y-3">
+            {roads.filter((r) => r.congestion_pct > 40).slice(0, 3).map((congested, idx) => {
+              const clearAlt = roads.find((r) => r.road_id !== congested.road_id && r.congestion_pct < 45) ?? roads[0];
+              return (
+                <div key={congested.road_id} className="rounded-xl border border-line bg-surface p-3 shadow-xs">
+                  <div className="text-xs font-medium text-red-600 flex items-center justify-between">
+                    <span>Avoid: {congested.name}</span>
+                    <span className="font-mono text-[10px] bg-red-50 text-red-700 px-1.5 py-0.5 rounded">{congested.congestion_pct.toFixed(0)}% Heavy</span>
+                  </div>
+                  <div className="mt-2 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg p-2 flex items-center justify-between">
+                    <div>
+                      <span className="block font-semibold">Take: {clearAlt?.name}</span>
+                      <span className="text-[10px] text-emerald-600 font-normal">Save ~{((congested.congestion_pct - (clearAlt?.congestion_pct ?? 20)) * 0.15).toFixed(1)} mins</span>
+                    </div>
+                    <span className="font-mono text-[10px] text-emerald-800 font-bold">{(clearAlt?.congestion_pct ?? 20).toFixed(0)}% Clear</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {!publicView && (
       <div className="shrink-0 border-t border-line lg:w-72 lg:border-l lg:border-t-0">
         <div className="border-b border-line px-4 py-2.5">

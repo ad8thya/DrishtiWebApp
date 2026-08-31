@@ -53,7 +53,7 @@ const LADDER: Array<{
   },
 ];
 
-export function RiskPanel({ events, selected, onSelect }: PanelProps) {
+export function RiskPanel({ events, roads, selected, onSelect }: PanelProps) {
   const risks = useMemo(
     () => events.filter((event) => event.detection_class === 'PEDESTRIAN_RISK'),
     [events],
@@ -123,6 +123,29 @@ export function RiskPanel({ events, selected, onSelect }: PanelProps) {
           {SCHOOL_ZONE_SPEED_LIMIT_KMPH} km/h raises the rate sharply.
         </p>
       )}
+
+      {/* ── Road Deterioration Prediction (Predictive Maintenance) ──── */}
+      <div className="border-b border-white/5 p-3 bg-amber-500/5">
+        <h3 className="flex items-center gap-1.5 text-[10px] font-medium tracking-widest text-amber-400">
+          <Zap size={12} /> ⭐ PREDICTIVE ROAD DETERIORATION (UNDER 30 DAYS)
+        </h3>
+        <p className="mt-1 text-[10px] text-slate-400 leading-relaxed">
+          Temporal decay model (irregularity → deformation → water pooling → pothole) derived from multi-bus passes.
+        </p>
+        <div className="mt-2 space-y-1.5">
+          {roads.filter((r) => r.predicted_days_to_failure !== undefined && r.predicted_days_to_failure !== null).slice(0, 3).map((road) => (
+            <div key={road.road_id} className="flex items-center justify-between rounded-lg border border-amber-500/20 bg-ink-800/80 px-2.5 py-1.5 text-[11px]">
+              <div>
+                <span className="font-medium text-slate-200">{road.name}</span>
+                <span className="ml-2 font-mono text-[9px] text-amber-400">Stage: {road.deterioration_stage}</span>
+              </div>
+              <span className="rounded bg-amber-500/10 border border-amber-500/30 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-300">
+                Pothole in ~{road.predicted_days_to_failure}d
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
 
       {/* ── the confidence ladder ─────────────────────────────────────── */}
       <div className="p-3">

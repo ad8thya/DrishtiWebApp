@@ -24,6 +24,9 @@ from contracts import (
     Event,
     IncidentReport,
     Observation,
+    WatchlistEntry,
+    WatchlistMatchAlert,
+    WatchlistType,
     WSMessage,
     WSMessageType,
 )
@@ -39,9 +42,40 @@ class LiveState:
         self.observations: deque[Observation] = deque(maxlen=observation_buffer)
         self.events: dict[UUID, Event] = {}
         self.incidents: deque[IncidentReport] = deque(maxlen=500)
+        self.watchlist: dict[UUID, WatchlistEntry] = {}
+        self.watchlist_matches: deque[WatchlistMatchAlert] = deque(maxlen=200)
         self.started_at = datetime.now(tz=UTC)
         self.km_surveyed = 0.0
         self._lock = asyncio.Lock()
+
+        # Seed initial police watchlist entries for live demo
+        w1 = WatchlistEntry(
+            target_type=WatchlistType.FLAGGED_VEHICLE,
+            target_name="Hit-and-Run Suspect Vehicle",
+            license_plate="TN 09 BX 4412",
+            reported_at=datetime.now(tz=UTC),
+        )
+        w2 = WatchlistEntry(
+            target_type=WatchlistType.MISSING_PERSON,
+            target_name="Missing Teen (Rohan - 16y)",
+            reported_at=datetime.now(tz=UTC),
+        )
+        self.watchlist[w1.entry_id] = w1
+        self.watchlist[w2.entry_id] = w2
+
+        m1 = WatchlistMatchAlert(
+            entry_id=w1.entry_id,
+            target_type=w1.target_type,
+            target_name=w1.target_name,
+            bus_id="MTC-VYASARPADI-3311",
+            road_segment_id="SEG-21G-002",
+            lat=13.0421,
+            lon=80.2337,
+            confidence=0.92,
+            evidence_uri="s3://urban-twin/evidence/incident-9c5b94b1-plate.jpg",
+            matched_at=datetime.now(tz=UTC),
+        )
+        self.watchlist_matches.appendleft(m1)
 
     # ── writes ──────────────────────────────────────────────────────────────
     def upsert_bus(self, position: BusPosition) -> None:
@@ -59,6 +93,12 @@ class LiveState:
 
     def add_incident(self, incident: IncidentReport) -> None:
         self.incidents.appendleft(incident)
+
+    def add_watchlist_entry(self, entry: WatchlistEntry) -> None:
+        self.watchlist[entry.entry_id] = entry
+
+    def add_watchlist_match(self, match: WatchlistMatchAlert) -> None:
+        self.watchlist_matches.appendleft(match)
 
     def apply_event(self, event: Event) -> WSMessageType:
         """Store a fused event and report whether it is new or an update."""

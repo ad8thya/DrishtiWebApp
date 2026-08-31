@@ -71,3 +71,45 @@ def _bootstrap_from_detector() -> list[IncidentReport]:
         speed_kmph=32.0,
     )
     return get_incident_detector().process([], meta)
+
+
+from contracts import WatchlistEntry, WatchlistMatchAlert, WatchlistType, WSMessageType
+
+
+@router.get(
+    "/incidents/watchlist", response_model=list[WatchlistEntry], summary="Active police watchlist"
+)
+async def list_watchlist(state: State) -> list[WatchlistEntry]:
+    return list(state.watchlist.values())
+
+
+from pydantic import BaseModel
+
+
+class WatchlistCreateReq(BaseModel):
+    target_type: WatchlistType
+    target_name: str
+    license_plate: str | None = None
+
+
+@router.post(
+    "/incidents/watchlist", response_model=WatchlistEntry, summary="Add entry to watchlist"
+)
+async def create_watchlist_entry(req: WatchlistCreateReq, state: State) -> WatchlistEntry:
+    entry = WatchlistEntry(
+        target_type=req.target_type,
+        target_name=req.target_name,
+        license_plate=req.license_plate,
+        reported_at=datetime.now(tz=UTC),
+    )
+    state.add_watchlist_entry(entry)
+    return entry
+
+
+@router.get(
+    "/incidents/watchlist/matches",
+    response_model=list[WatchlistMatchAlert],
+    summary="Watchlist match alerts",
+)
+async def list_watchlist_matches(state: State) -> list[WatchlistMatchAlert]:
+    return list(state.watchlist_matches)

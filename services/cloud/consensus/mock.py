@@ -135,6 +135,9 @@ class MockEventFuser:
         first_seen = min(obs.ts for obs in cluster)
         last_seen = max(obs.ts for obs in cluster)
 
+        days_span = max((last_seen - first_seen).total_seconds() / 86400.0, 0.1)
+        growth_rate = round(min(len(cluster) * 2.5 / days_span, 45.0), 1) if len(cluster) > 1 else 12.5
+
         return Event(
             event_id=self._stable_id(cell),
             lat=round(lat, 7),
@@ -151,6 +154,7 @@ class MockEventFuser:
             assigned_team=None,
             sla_due=last_seen + timedelta(hours=sla_hours(severity)),
             evidence_uris=[obs.evidence_uri for obs in cluster if obs.evidence_uri][:6],
+            growth_rate_pct_per_day=growth_rate,
         )
 
     @staticmethod

@@ -36,6 +36,7 @@ from .enums import (
     Severity,
     WorkflowStatus,
     WSMessageType,
+    WatchlistType,
 )
 from .fusion_math import (
     MAX_FUSED_CONFIDENCE,
@@ -75,6 +76,8 @@ from .models import (
     RoadCondition,
     Route,
     UrbanRiskScore,
+    WatchlistEntry,
+    WatchlistMatchAlert,
     WhatIfRequest,
     WhatIfResult,
     WorkOrder,
@@ -103,6 +106,7 @@ __all__ = [
     "RiskBand",
     "RecommendationType",
     "WSMessageType",
+    "WatchlistType",
     "INFRASTRUCTURE_CLASSES",
     "SAFETY_CLASSES",
     "FUSABLE_CLASSES",
@@ -121,6 +125,8 @@ __all__ = [
     "WhatIfResult",
     "IncidentReport",
     "WorkOrder",
+    "WatchlistEntry",
+    "WatchlistMatchAlert",
     "AnalyticsSummary",
     "WSMessage",
     "HealthStatus",

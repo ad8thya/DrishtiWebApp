@@ -35,6 +35,7 @@ ENUMS = [
     contract_enums.RiskBand,
     contract_enums.RecommendationType,
     contract_enums.WSMessageType,
+    contract_enums.WatchlistType,
 ]
 
 MODELS = [
@@ -51,6 +52,8 @@ MODELS = [
     contracts.WhatIfResult,
     contracts.IncidentReport,
     contracts.WorkOrder,
+    contracts.WatchlistEntry,
+    contracts.WatchlistMatchAlert,
     contracts.AnalyticsSummary,
     contracts.HealthStatus,
 ]

@@ -27,6 +27,10 @@ from .hub import Repeater, broadcaster, state
 from .mqtt_bridge import MqttBridge
 from .routers import ALL_ROUTERS
 from .spa import find_dist, mount_spa
+from .routers import watchlist
+
+
+
 
 settings = get_api_settings()
 logging.basicConfig(
@@ -100,7 +104,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
+app.include_router(watchlist.router)
 for router in ALL_ROUTERS:
     app.include_router(router)
 
